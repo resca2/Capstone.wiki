@@ -1,4 +1,4 @@
-**# Idea #1**
+# **IDEA #1**
 ### Building and Testing SOAR system with Splunk
 ----
 
@@ -8,5 +8,6 @@
 
 
 
-**# Idea #2**
+# **IDEA #2**
 ### Using Wireshark to analyze Amazon IOT devices
+----
