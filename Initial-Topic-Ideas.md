@@ -1,15 +1,15 @@
 
 ### Building and Testing SOAR system with Splunk
 ----
-Problem Statement:
+**Problem Statement:**
 
 Splunk is a commonly used SOAR system for protecting a network. I would like to gain experience with SOARs/SIEMs and practice my networking and pen-testing skills.
 
-Proposed Solution:
+**Proposed Solution:**
 
 Design and setup a virtual network within proxmox, set up and implement Splunk, do various forms of vulnerability testing and attempted hacks and document if any succeed, write playbooks on how to defend against the exploitation of these vulnerabilities. 
 
-References:
+**References:**
 
 https://www.splunk.com/en_us/blog/learn/splunk-tutorials.html
 
@@ -19,15 +19,15 @@ https://www.splunk.com/en_us/blog/learn/splunk-tutorials.html
 ### Using Wireshark to analyze Amazon IOT devices
 ----
 
-Problem Statement:
+**Problem Statement:**
 
 We have no idea what is going on inside amazon IOT devices. There is the possibility of backdoors and spying.
 
-Proposed Solution:
+**Proposed Solution:**
 
 Use wireshark to analyze and investigate network traffic.
 
-References:
+**References:**
 
 https://www.ic3.gov/PSA/2025/PSA250605 
 
