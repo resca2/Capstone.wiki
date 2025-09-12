@@ -30,6 +30,5 @@ Use wireshark to analyze and investigate network traffic.
 **References:**
 
 https://www.ic3.gov/PSA/2025/PSA250605 
-
 https://www.iotforall.com/unsecured-iot-devices-give-hackers-a-backdoor-into-your-network
 
