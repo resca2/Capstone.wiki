@@ -12,7 +12,9 @@ Design and setup a virtual network within proxmox, set up and implement Splunk, 
 **References:**
 
 https://www.splunk.com/en_us/blog/learn/splunk-tutorials.html
+
 https://advisory.splunk.com/advisories 
+
 https://www.computer.org/publications/tech-news/trends/network-penetration-testing-quick-guide
 
 
