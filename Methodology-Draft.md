@@ -23,4 +23,4 @@ Will include several different types of eth-hacking software on different parts 
 
 Reports and Playbook Creation
 ----
-After each attempt, a report with findings and analysis of Splunk logs will be created. A playbook will be created for each attack in order to determine protocol and how to defend against it. To create these playbooks, I may have to create an imaginary network of people, such as SOC team member and administration, in order to determine how a group or organization should respond to an attack.
+After each attempt, an attack report with findings and analysis of Splunk logs will be created. A playbook will be created for each attack in order to determine protocol and how to defend against it. To create these playbooks/attack reports, I may have to create an imaginary network of people, such as SOC team member and administration, in order to determine how a group or organization should respond to an attack.
