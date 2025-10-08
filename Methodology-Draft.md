@@ -21,4 +21,6 @@ Pen-Testing
 -----
 Will include several different types of eth-hacking software on different parts of the network, such as network and vuln scanning, password cracking, phishing.
 
-
+Reports and Playbook Creation
+----
+After each attempt, a report with findings and analysis of Splunk logs will be created. A playbook will be created for each attack in order to determine protocol and how to defend against it. To create these playbooks, I may have to create an imaginary network of people, such as SOC team member and administration, in order to determine how a group or organization should respond to an attack.
