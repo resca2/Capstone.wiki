@@ -30,7 +30,7 @@ ASCII topology (simplified):
                          Splunk (on separate VLAN)
     Attacker VLAN (vmbr-attacker) isolated w/ controlled rules
 
-2) VLAN & IP plan (clean, easy to remember)
+2) VLAN & IP plan
 
 Use RFC1918 subnets; keep small ranges for the lab.
 
