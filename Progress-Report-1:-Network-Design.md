@@ -1,3 +1,5 @@
+Note: I am wondering if this should be simulated in a CISCO program or in proxmox.
+
 1) High-level topology (goal)
 
 Create an isolated virtual lab with functional separation:
@@ -34,44 +36,44 @@ ASCII topology (simplified):
 
 Use RFC1918 subnets; keep small ranges for the lab.
 
-VLAN 10 — Management (Proxmox host + admin VMs)
+* VLAN 10 — Management (Proxmox host + admin VMs)
 
-VLAN ID: 10
+* VLAN ID: 10
 
-Net: 10.10.10.0/24
+* Net: 10.10.10.0/24
 
-Gateway (pfSense): 10.10.10.1
+* Gateway (pfSense): 10.10.10.1
 
 VLAN 20 — Corp / Internal (Windows domain)
 
-VLAN ID: 20
+* VLAN ID: 20
 
-Net: 10.10.20.0/24
+* Net: 10.10.20.0/24
 
-Gateway: 10.10.20.1
+* Gateway: 10.10.20.1
 
 VLAN 30 — DMZ (public services)
 
-VLAN ID: 30
+* VLAN ID: 30
 
-Net: 10.10.30.0/24
+* Net: 10.10.30.0/24
 
-Gateway: 10.10.30.1
+* Gateway: 10.10.30.1
 
 VLAN 40 — SOC / Logging (Splunk)
 
-VLAN ID: 40
+* VLAN ID: 40
 
-Net: 10.10.40.0/24
+* Net: 10.10.40.0/24
 
-Gateway: 10.10.40.1
+* Gateway: 10.10.40.1
 
 VLAN 50 — Attacker / Test network
 
-VLAN ID: 50
+* VLAN ID: 50
 
-Net: 10.10.50.0/24
+* Net: 10.10.50.0/24
 
-Gateway: 10.10.50.1 (pfSense may be present or I can create direct routing rules)
+* Gateway: 10.10.50.1 (pfSense may be present or I can create direct routing rules)
 
 DNS: Use the internal Windows Server (AD) in VLAN20 (e.g., 10.10.20.10) for corp clients. Public Internet resolution can be forwarded by pfSense.
