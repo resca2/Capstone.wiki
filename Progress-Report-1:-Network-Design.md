@@ -2,7 +2,7 @@
 
 Create an isolated virtual lab with functional separation:
 
-Management network — Proxmox/web GUI & administration (only you)
+Management network — Proxmox/web GUI & administration (only accessible to me)
 
 Internal/CORP network — Windows domain clients & admin VM (simulates organization)
 
@@ -72,6 +72,6 @@ VLAN ID: 50
 
 Net: 10.10.50.0/24
 
-Gateway: 10.10.50.1 (pfSense may be present or you can create direct routing rules)
+Gateway: 10.10.50.1 (pfSense may be present or I can create direct routing rules)
 
 DNS: Use the internal Windows Server (AD) in VLAN20 (e.g., 10.10.20.10) for corp clients. Public Internet resolution can be forwarded by pfSense.
