@@ -51,25 +51,25 @@ Scenario A — Phishing → credential capture → lateral movement
 
 Attacker steps:
 
-Craft believable internal email (sender spoofed as HR) with a link to lab web page requesting credentials.
+* Craft believable internal email (sender spoofed as HR) with a link to lab web page requesting credentials.
 
-Host mock login page on DMZ web VM that logs submitted credentials.
+* Host mock login page on DMZ web VM that logs submitted credentials.
 
-Send to one lab user account.
+* Send to one lab user account.
 
-Defender steps (you switch over to user):
+Defender steps (switch over to user):
 
-Receive email, click link and enter credentials (intentionally).
+* Receive email, click link and enter credentials (intentionally).
 
-SOC should detect web POST to /login, and host endpoint should show process creation (if you launch anything).
+* SOC should detect web POST to /login, and host endpoint should show process creation.
 
 Splunk to use:
 
-Email logs: identify message delivery (index=mail).
+* Email logs: identify message delivery (index=mail).
 
-Web: index=web_access uri="/phish_login" | table _time, src_ip, user_agent.
+* Web: index=web_access uri="/phish_login" | table _time, src_ip, user_agent.
 
-Windows: index=winevt EventCode=4624 Account_Name="user" | table _time, ComputerName.
+* Windows: index=winevt EventCode=4624 Account_Name="user" | table _time, ComputerName.
 
 Evidence to capture: webserver access logs, captured credential file, host process logs, packet capture.
 
@@ -79,21 +79,21 @@ Scenario B — SMB LLMNR poisoning → captured creds → admin access
 
 Attacker steps:
 
-Run Responder on attacker VM and announce names to capture NTLMv2.
+* Run Responder on attacker VM and announce names to capture NTLMv2.
 
-Attempt relay/authentication to a test share.
+* Attempt relay/authentication to a test share.
 
 Defender steps:
 
-Observe LLMNR/NBNS anomalies in Splunk.
+* Observe LLMNR/NBNS anomalies in Splunk.
 
 Contain: isolate attacker host, disable SMB on compromised host or change machine account credentials.
 
 Splunk to use:
 
-index=syslog sourcetype=suricata | search "SMB" OR "NTLM".
+* index=syslog sourcetype=suricata | search "SMB" OR "NTLM".
 
-Windows event logs for authentication success after failure bursts.
+* Windows event logs for authentication success after failure bursts.
 
 Evidence: collected NTLM hashes, SMB logs, timeline of events.
 
@@ -103,9 +103,9 @@ Scenario C — Web shell + data exfil → simulate attacker stealing DB
 
 Attacker steps:
 
-Exploit web upload (lab vulnerable app) to place a shell script that can run queries.
+* Exploit web upload (lab vulnerable app) to place a shell script that can run queries.
 
-Use shell to run SELECT on a mock DB and exfiltrate small CSV via HTTP POST to attacker VM.
+* Use shell to run SELECT on a mock DB and exfiltrate small CSV via HTTP POST to attacker VM.
 
 Defender steps:
 
@@ -115,9 +115,9 @@ Contain: take webserver offline (snapshots), block attacker IP, run forensic cap
 
 Splunk to use:
 
-index=web_access uri="*upload*" OR uri="*shell*", and DB query logs indexed.
+* index=web_access uri="*upload*" OR uri="*shell*", and DB query logs indexed.
 
-Outbound traffic: index=syslog dest_ip=10.10.50.*.
+* Outbound traffic: index=syslog dest_ip=10.10.50.*.
 
 Evidence: webroot file modification times, DB query logs, pcap of exfil traffic.
 
