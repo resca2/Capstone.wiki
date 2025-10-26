@@ -2,7 +2,7 @@
 
 # Stage 1 — Information-gathering (stealthy recon)
 
-Goal: collect useful intel for the next stage while minimizing noisy signatures. Run these against only your isolated lab networks.
+Goal: collect useful intel for the next stage while minimizing noisy signatures. will run these against only my isolated lab networks.
 
 * Passive DNS / WHOIS / banner collection
 
@@ -45,7 +45,7 @@ Each entry: goal, high-level approach (lab-safe), what success looks like, what 
 
 # Stage 3 — “Chess with myself” — play both attacker and defender (3 scenarios)
 
-These are controlled end-to-end exercises where I will act as attacker and defender. For each: steps for attacker role, steps for defender role, Splunk detection, evidence to collect, and what your playbook should test.
+These are controlled end-to-end exercises where I will act as attacker and defender. For each: steps for attacker role, steps for defender role, Splunk detection, evidence to collect, and what the playbook should test.
 
 ## **Scenario A — Phishing → credential capture → lateral movement**
 
@@ -75,7 +75,7 @@ Evidence to capture: webserver access logs, captured credential file, host proce
 
 Playbook actions to test: credential reset, user notification from HR, forensic snapshot of host, blocking phishing domain at pfSense, update awareness training.
 
-**## Scenario B — SMB LLMNR poisoning → captured creds → admin access**
+## **Scenario B — SMB LLMNR poisoning → captured creds → admin access**
 
 Attacker steps:
 
