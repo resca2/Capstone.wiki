@@ -1,0 +1,5 @@
+- first set of pen-testing- information gathering stage. perform attacks that will go unoticed but will gather informaytion for the next stage. basic stuff like sql injection
+- next, actual attacks. probably around 10 different types of full scale attempts. trying to gain stuff an attacker wants, like access to a database with personal information, or attempting to gain admin controls
+- last- chess with myself. a couple of attacks, maybe 3? where I play both sides of the field, my network, and the attacker. one of these attacks will be a phishing email, which i, as the network user will click on in order to see how it plays out, what i may need to do afterwards in remediation, seeing if splunk will know what happened, ect.
+
+then, i need to write reports. i will write a report on each attack from the network side, describing what happened and if the attack succeded, what damage was done. perhaps? and then the most important part, playbooks, where i use my design for my "organization" to determine which of the employees, cyber team, hR and others must do in case of a future attack of the type.
