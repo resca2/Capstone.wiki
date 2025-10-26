@@ -99,7 +99,7 @@ Evidence: collected NTLM hashes, SMB logs, timeline of events.
 
 Playbook: immediate network isolation, credential resets, GPO change to disable LLMNR/NetBIOS.
 
-**## Scenario C — Web shell + data exfil → simulate attacker stealing DB**
+## **Scenario C — Web shell + data exfil → simulate attacker stealing DB**
 
 Attacker steps:
 
