@@ -47,7 +47,7 @@ Each entry: goal, high-level approach (lab-safe), what success looks like, what 
 
 These are controlled end-to-end exercises where I will act as attacker and defender. For each: steps for attacker role, steps for defender role, Splunk detection, evidence to collect, and what your playbook should test.
 
-Scenario A — Phishing → credential capture → lateral movement
+## **Scenario A — Phishing → credential capture → lateral movement**
 
 Attacker steps:
 
@@ -75,7 +75,7 @@ Evidence to capture: webserver access logs, captured credential file, host proce
 
 Playbook actions to test: credential reset, user notification from HR, forensic snapshot of host, blocking phishing domain at pfSense, update awareness training.
 
-Scenario B — SMB LLMNR poisoning → captured creds → admin access
+**## Scenario B — SMB LLMNR poisoning → captured creds → admin access**
 
 Attacker steps:
 
@@ -99,7 +99,7 @@ Evidence: collected NTLM hashes, SMB logs, timeline of events.
 
 Playbook: immediate network isolation, credential resets, GPO change to disable LLMNR/NetBIOS.
 
-Scenario C — Web shell + data exfil → simulate attacker stealing DB
+**## Scenario C — Web shell + data exfil → simulate attacker stealing DB**
 
 Attacker steps:
 
