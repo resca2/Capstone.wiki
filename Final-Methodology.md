@@ -1,7 +1,7 @@
 # NETWORK SETUP
-
+------
 ## VLANS
-
+------
 1) High-level topology (goal)
 
 Create an isolated virtual lab with functional separation:
@@ -81,7 +81,7 @@ VLAN 50 — Attacker / Test network
 DNS: Use the internal Windows Server (AD) in VLAN20 (e.g., 10.10.20.10) for corp clients. Public Internet resolution can be forwarded by pfSense.
 
 ## VIRTUAL MACHINES (10 Proxmox Vms)
-
+------
 ### 1. pfSense-GW
 
 Purpose:
@@ -261,4 +261,137 @@ Specs:
 
 3 vCPU | 6 GB RAM | 100 GB disk
 
+
 ## SPLUNK SETUP
+------
+
+### 1. Deploy Splunk+IDS VM
+
+Install Ubuntu Server.
+
+Assign the IP 10.10.40.10 on VLAN40 (SOC network).
+
+Install required updates.
+
+### 2. Install Splunk Enterprise
+wget -O splunk.deb https://download.splunk.com/products/splunk/releases/latest/linux/splunk.deb
+sudo dpkg -i splunk.deb
+
+
+Start Splunk:
+
+sudo /opt/splunk/bin/splunk start --accept-license
+
+
+Create admin credentials.
+
+### 3. Create Required Indexes
+
+Inside Splunk → Settings → Indexes → New Index
+
+Create at minimum:
+
+winevt
+
+linux
+
+pfSense
+
+web_access
+
+ids
+
+This keeps your logs organized.
+
+### 4. Open Splunk Listening Ports
+
+Enable Splunk to receive Universal Forwarder logs:
+
+/opt/splunk/bin/splunk enable listen 9997
+
+
+Enable HTTP Event Collector (HEC) if needed:
+
+Settings → Data Inputs → HTTP Event Collector → Enable.
+
+### 5. Install Splunk UF on All Hosts
+
+Install Universal Forwarder on:
+
+Windows DC
+
+Windows Admin host
+
+Windows Client 1 & 2
+
+Linux Admin
+
+DMZ-App server
+
+Windows UF:
+Download MSI → Install → enter Splunk server address: 10.10.40.10:9997
+
+Linux UF:
+
+wget -O splunkforwarder.deb https://download.splunk.com/products/universalforwarder/releases/latest/linux/splunkforwarder.deb
+sudo dpkg -i splunkforwarder.deb
+
+
+Configure forwarding:
+
+/opt/splunkforwarder/bin/splunk add forward-server 10.10.40.10:9997 -auth admin:password
+
+### 6. Configure Inputs on Each Host
+
+Windows clients and servers:
+Enable:
+
+Security
+
+System
+
+Application
+
+PowerShell
+
+Sysmon (if installed)
+
+Linux hosts:
+Send:
+
+/var/log/syslog
+
+Auth logs
+
+Apache/Nginx logs (for DMZ-Web)
+
+pfSense:
+Send syslog to Splunk via port 514 → index=pfSense.
+
+### 7. Verify Data in Splunk
+
+Go to Search & Reporting and try:
+
+index=* | stats count by host
+
+
+Check that all hosts are reporting events.
+
+### 8. Configure Alerts
+
+Examples:
+
+Excessive failed logins
+
+New admin account creation
+
+Web attacks (SQLi, XSS)
+
+IDS alerts (Suricata)
+
+Create alerts under:
+Settings → Searches, Reports, Alerts → New Alert
+
+## Summary
+
+Deploy Splunk → Create indexes → Install UF → Forward logs → Verify data → Configure alerts.
