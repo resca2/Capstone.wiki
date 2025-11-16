@@ -260,3 +260,5 @@ VLAN50 – 10.10.50.10
 Specs:
 
 3 vCPU | 6 GB RAM | 100 GB disk
+
+## SPLUNK SETUP
