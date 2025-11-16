@@ -4,19 +4,19 @@
 ------
 1) High-level topology (goal)
 
-Create an isolated virtual lab with functional separation:
+* Create an isolated virtual lab with functional separation:
 
-Management network — Proxmox/web GUI & administration (only accessible to me)
+* Management network — Proxmox/web GUI & administration (only accessible to me)
 
-Internal/CORP network — Windows domain clients & admin VM (simulates organization)
+* Internal/CORP network — Windows domain clients & admin VM (simulates organization)
 
-DMZ — public-facing services (web server, simulated mail)
+* DMZ — public-facing services (web server, simulated mail)
 
-Test/Attacker network — pen-test tools and attacker VMs (isolated but able to reach targets as allowed)
+* Test/Attacker network — pen-test tools and attacker VMs (isolated but able to reach targets as allowed)
 
-Logging/SOC network — Splunk indexer/search head and forwarder endpoints
+* Logging/SOC network — Splunk indexer/search head and forwarder endpoints
 
-Firewall (pfSense) sits at the edge routing/VLAN/Internet-simulated access and enforcing inter-VLAN rules.
+* Firewall (pfSense) sits at the edge routing/VLAN/Internet-simulated access and enforcing inter-VLAN rules.
 
 ASCII topology (simplified):
 
@@ -85,330 +85,330 @@ DNS: Use the internal Windows Server (AD) in VLAN20 (e.g., 10.10.20.10) for corp
 ### 1. pfSense-GW
 
 Purpose:
-Core gateway, firewall, NAT, VLAN routing, and traffic segmentation.
+* Core gateway, firewall, NAT, VLAN routing, and traffic segmentation.
 
 VLAN/IPs:
 
-VLAN10 – 10.10.10.1
+* VLAN10 – 10.10.10.1
 
-VLAN20 – 10.10.20.1
+* VLAN20 – 10.10.20.1
 
-VLAN30 – 10.10.30.1
+* VLAN30 – 10.10.30.1
 
-VLAN40 – 10.10.40.1
+* VLAN40 – 10.10.40.1
 
-VLAN50 – 10.10.50.1
+* VLAN50 – 10.10.50.1
 
 Specs:
 
-2 vCPU | 4 GB RAM | 16 GB disk
+* 2 vCPU | 4 GB RAM | 16 GB disk
 
 ### 2. Admin-Linux (Proxmox Admin + Linux Admin)
 
 Purpose:
 
-Manages Proxmox
+* Manages Proxmox
 
-General Linux admin tasks
+* General Linux admin tasks
 
-Scripting, troubleshooting
+* Scripting, troubleshooting
 
-Optional Splunk Forwarder
+* Optional Splunk Forwarder
 
 VLAN/IP:
 
-VLAN10 – 10.10.10.20
+* VLAN10 – 10.10.10.20
 
 Specs:
 
-2 vCPU | 4 GB RAM | 40 GB disk
+* 2 vCPU | 4 GB RAM | 40 GB disk
 
 ### 3. Win-DC (Domain Controller)
 
 Purpose:
 
-Active Directory Domain Services
+* Active Directory Domain Services
 
-DNS
+* DNS
 
-Optional DHCP
+* Optional DHCP
 
-Critical target for escalation and detection
+* Critical target for escalation and detection
 
 VLAN/IP:
 
-VLAN20 – 10.10.20.10
+* VLAN20 – 10.10.20.10
 
 Specs:
 
-2 vCPU | 8 GB RAM | 60 GB disk
+* 2 vCPU | 8 GB RAM | 60 GB disk
 
 ### 4. Win-Admin
 
 Purpose:
 
-Domain admin workstation
+* Domain admin workstation
 
-GPO management
+* GPO management
 
-Sysmon + Splunk UF
+* Sysmon + Splunk UF
 
-Privileged workstation for detection mapping
+* Privileged workstation for detection mapping
 
 VLAN/IP:
 
-VLAN20 – 10.10.20.11
+* VLAN20 – 10.10.20.11
 
 Specs:
 
-2 vCPU | 4 GB RAM | 50 GB disk
+* 2 vCPU | 4 GB RAM | 50 GB disk
 
 ### 5. Win-Client-1
 
 Purpose:
 
-First corporate user endpoint
+* First corporate user endpoint
 
-Phishing target
+* Phishing target
 
-Malware delivery + lateral movement source
+* Malware delivery + lateral movement source
 
 VLAN/IP:
 
-VLAN20 – 10.10.20.21
+* VLAN20 – 10.10.20.21
 
 Specs:
 
-2 vCPU | 4 GB RAM | 40 GB disk
+* 2 vCPU | 4 GB RAM | 40 GB disk
 
 ### 6. Win-Client-2
 
 Purpose:
 
-Second corporate user endpoint
+* Second corporate user endpoint
 
-RDP brute-force testing
+* RDP brute-force testing
 
-Lateral movement variation
+* Lateral movement variation
 
-Especially useful for multi-host persistence and detection
+* Especially useful for multi-host persistence and detection
 
 VLAN/IP:
 
-VLAN20 – 10.10.20.22
+* VLAN20 – 10.10.20.22
 
 Specs:
 
-2 vCPU | 4 GB RAM | 40 GB disk
+* 2 vCPU | 4 GB RAM | 40 GB disk
 
 ### 7. Splunk+IDS (Combined Splunk Indexer + Suricata/Zeek Sensor)
 
 Purpose:
 
-Splunk Indexer + Search Head
+* Splunk Indexer + Search Head
 
-Network IDS (Suricata/Zeek)
+* Network IDS (Suricata/Zeek)
 
-Collects logs: Windows, Linux, pfSense, DMZ
+* Collects logs: Windows, Linux, pfSense, DMZ
 
-Hosts packet captures + alert generation
+* Hosts packet captures + alert generation
 
 VLAN/IP:
 
-VLAN40 – 10.10.40.10
+* VLAN40 – 10.10.40.10
 
 Specs:
 
-6 vCPU | 16 GB RAM | 200 GB disk (SSD recommended)
-(This is your heavyweight VM — IDS + SPLUNK = resource intensive)
+* 6 vCPU | 16 GB RAM | 200 GB disk (SSD recommended)
+(This is my heavyweight VM — IDS + SPLUNK = resource intensive)
 
 ### 8. DMZ-App (Web + DB + Mail All-in-One)
 
 Purpose:
-Consolidated DMZ server running:
+* Consolidated DMZ server running:
 
-Vulnerable Web App (DVWA/Mutillidae/Custom)
+* Vulnerable Web App (DVWA/Mutillidae/Custom)
 
-MySQL/MariaDB/PG database backend
+* MySQL/MariaDB/PG database backend
 
-Internal mail server (Postfix/Dovecot) — for phishing workflows
+* Internal mail server (Postfix/Dovecot) — for phishing workflows
 
-Sends logs to Splunk
+* Sends logs to Splunk
 
 VLAN/IP:
 
-VLAN30 – 10.10.30.10
+* VLAN30 – 10.10.30.10
 
 Specs:
 
-3 vCPU | 6 GB RAM | 100 GB disk
+* 3 vCPU | 6 GB RAM | 100 GB disk
 
 ### 9. Attacker (Kali + Tooling)
 
 Purpose:
 
-Primary attacker system
+* Primary attacker system
 
-Includes Hashcat (CPU), Responder, BloodHound, Burp, C2 staging, etc.
+* Includes Hashcat (CPU), Responder, BloodHound, Burp, C2 staging, etc.
 
-Used for exploitation, enumeration, and privilege escalation
+* Used for exploitation, enumeration, and privilege escalation
 
 VLAN/IP:
 
-VLAN50 – 10.10.50.10
+* VLAN50 – 10.10.50.10
 
 Specs:
 
-3 vCPU | 6 GB RAM | 100 GB disk
+* 3 vCPU | 6 GB RAM | 100 GB disk
 
 ## VIRTUAL NETWORK BUILD DOCUMENTATION
 ------
 
 ### 1. Proxmox & VLAN Configuration
 
-Create VLAN-aware Linux bridge vmbr0 in Proxmox.
+* Create VLAN-aware Linux bridge vmbr0 in Proxmox.
 
-Add VLANs: 10 (Mgmt), 20 (Corp), 30 (DMZ), 40 (SOC), 50 (Attacker).
+* Add VLANs: 10 (Mgmt), 20 (Corp), 30 (DMZ), 40 (SOC), 50 (Attacker).
 
-Ensure the physical NIC trunk port is VLAN-tagged for all VLANs.
+* Ensure the physical NIC trunk port is VLAN-tagged for all VLANs.
 
-Verify that VMs can be assigned VLAN tags through hardware → network settings.
+* Verify that VMs can be assigned VLAN tags through hardware → network settings.
 
 ### 2. Deploy pfSense Gateway
 
-Create new VM → attach WAN (vmbr0) and LAN trunk (vmbr0, VLAN aware).
+* Create new VM → attach WAN (vmbr0) and LAN trunk (vmbr0, VLAN aware).
 
-Install pfSense with default settings.
+* Install pfSense with default settings.
 
-Create VLAN interfaces: 10, 20, 30, 40, 50.
+* Create VLAN interfaces: 10, 20, 30, 40, 50.
 
-Assign interfaces to subnets (e.g., 10.10.10.1, 10.10.20.1).
+* Assign interfaces to subnets (e.g., 10.10.10.1, 10.10.20.1).
 
-Set DHCP optionally per VLAN (Corp only is recommended).
+* Set DHCP optionally per VLAN (Corp only is recommended).
 
-Configure NAT → automatic outbound.
+* Configure NAT → automatic outbound.
 
-Allow internal VLAN-to-VLAN rules as needed.
+* Allow internal VLAN-to-VLAN rules as needed.
 
-Confirm you can reach pfSense from VLAN10.
+* Confirm I can reach pfSense from VLAN10.
 
 ### 3. Build Admin-Linux (Management VM)
 
-Install Ubuntu Server.
+* Install Ubuntu Server.
 
-Assign static IP: 10.10.10.20 (VLAN10).
+* Assign static IP: 10.10.10.20 (VLAN10).
 
-Install SSH and basic tools (curl, net-tools).
+* Install SSH and basic tools (curl, net-tools).
 
-Use this VM to manage Proxmox, pfSense, and Splunk if needed.
+* Use this VM to manage Proxmox, pfSense, and Splunk if needed.
 
 ### 4. Build Windows Domain Controller (Win-DC)
 
-Create Windows Server VM in VLAN20.
+* Create Windows Server VM in VLAN20.
 
-Assign static IP: 10.10.20.10, DNS points to self.
+* Assign static IP: 10.10.20.10, DNS points to self.
 
-Install AD DS + DNS roles.
+* Install AD DS + DNS roles.
 
-Promote to Domain Controller and create domain.
+* Promote to Domain Controller and create domain.
 
-Snapshot after installation.
+* Snapshot after installation.
 
 ### 5. Build Win-Admin Workstation
 
-Create Windows 10/11 VM in VLAN20.
+* Create Windows 10/11 VM in VLAN20.
 
-Assign static IP or DHCP reservation (10.10.20.11).
+* Assign static IP or DHCP reservation (10.10.20.11).
 
-Join domain.
+* Join domain.
 
-Install management tools (RSAT).
+* Install management tools (RSAT).
 
-Install Sysmon + Splunk UF.
+* Install Sysmon + Splunk UF.
 
 ### 6. Build Windows Client 1 & 2
 
-Create two Windows 10/11 VMs in VLAN20.
+* Create two Windows 10/11 VMs in VLAN20.
 
-Assign 10.10.20.21 and 10.10.20.22.
+* Assign 10.10.20.21 and 10.10.20.22.
 
-Join domain.
+* Join domain.
 
-Install Sysmon + Splunk UF.
+* Install Sysmon + Splunk UF.
 
-Create unique test user accounts for each.
+* Create unique test user accounts for each.
 
 ### 7. Build Splunk + IDS Server
 
-Install Ubuntu Server using VLAN40 → IP 10.10.40.10.
+* Install Ubuntu Server using VLAN40 → IP 10.10.40.10.
 
-Install Splunk Enterprise and start service.
+* Install Splunk Enterprise and start service.
 
-Create indexes: winevt, linux, pfSense, web_access, ids.
+* Create indexes: winevt, linux, pfSense, web_access, ids.
 
-Install Suricata or Zeek and configure NIC for monitoring.
+* Install Suricata or Zeek and configure NIC for monitoring.
 
-Enable Splunk data receiver on port 9997.
+* Enable Splunk data receiver on port 9997.
 
-Snapshot after successful configuration.
+* Snapshot after successful configuration.
 
 ### 8. Build DMZ-App Server (Web + DB + Mail)
 
-Install Ubuntu Server in VLAN30 → IP 10.10.30.10.
+* Install Ubuntu Server in VLAN30 → IP 10.10.30.10.
 
-Install Apache/Nginx and deploy DVWA or other vulnerable web app.
+* Install Apache/Nginx and deploy DVWA or other vulnerable web app.
 
-Install MySQL/MariaDB and create database + user table.
+* Install MySQL/MariaDB and create database + user table.
 
-Install Postfix/Dovecot for internal mail testing.
+* Install Postfix/Dovecot for internal mail testing.
 
-Configure app to log to /var/log/ and forward logs via UF to Splunk.
+* Configure app to log to /var/log/ and forward logs via UF to Splunk.
 
-Snapshot final DMZ configuration.
+* Snapshot final DMZ configuration.
 
 ### 9. Build Attacker VM (Kali Linux)
 
-Install Kali Linux in VLAN50 → IP 10.10.50.10.
+* Install Kali Linux in VLAN50 → IP 10.10.50.10.
 
-Update tools: nmap, metasploit, responder, bloodhound, burp.
+* Update tools: nmap, metasploit, responder, bloodhound, burp.
 
-Add SecLists and exploitation utilities.
+* Add SecLists and exploitation utilities.
 
-Configure pfSense rules to strictly limit attacker egress.
+* Configure pfSense rules to strictly limit attacker egress.
 
-Take attack-ready snapshot.
+* Take attack-ready snapshot.
 
 ### 10. Optional Helper VM
 
-Install tiny Ubuntu instance (VLAN40).
+* Install tiny Ubuntu instance (VLAN40).
 
-Use for scripting, testing, or lightweight syslog relay.
+* Use for scripting, testing, or lightweight syslog relay.
 
-Keep minimal resources; snapshot if used.
+* Keep minimal resources; snapshot if used.
 
 ### 11. Configure Splunk Forwarders
 
-Install Splunk UF on all Windows/Linux machines.
+* Install Splunk UF on all Windows/Linux machines.
 
-Point forwarder to indexer: 10.10.40.10:9997.
+* Point forwarder to indexer: 10.10.40.10:9997.
 
-Enable Windows event collection (Security, Sysmon, PowerShell).
+* Enable Windows event collection (Security, Sysmon, PowerShell).
 
-Enable syslog + app logs on Linux and DMZ servers.
+* Enable syslog + app logs on Linux and DMZ servers.
 
-Verify data ingestion in Splunk.
+* Verify data ingestion in Splunk.
 
 ### 12. Final Testing
 
-Ping between VLANs (where allowed).
+* Ping between VLANs (where allowed).
 
-Test domain join and login from both Windows clients.
+* Test domain join and login from both Windows clients.
 
-Load DVWA in browser from Corp network to DMZ.
+* Load DVWA in browser from Corp network to DMZ.
 
-Ensure IDS logs and pfSense logs appear in Splunk.
+* Ensure IDS logs and pfSense logs appear in Splunk.
 
-Validate attacker reachability from VLAN50.
+* Validate attacker reachability from VLAN50.
 
 
 
@@ -451,7 +451,7 @@ web_access
 
 ids
 
-This keeps your logs organized.
+This keeps my logs organized.
 
 ### 4. Open Splunk Listening Ports
 
