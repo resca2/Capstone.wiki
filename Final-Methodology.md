@@ -6,10 +6,6 @@
 
 * Create an isolated virtual lab with functional separation:
 
-* Management network — Proxmox/web GUI & administration (only accessible to me)
-
-* Internal/CORP network — Windows domain clients & admin VM (simulates organization)
-
 * DMZ — public-facing services (web server, simulated mail)
 
 * Test/Attacker network — pen-test tools and attacker VMs (isolated but able to reach targets as allowed)
@@ -18,27 +14,12 @@
 
 * Firewall (pfSense) sits at the edge routing/VLAN/Internet-simulated access and enforcing inter-VLAN rules.
 
-ASCII topology (simplified):
-
-            [Internet simulated]
-                    |
-                pfSense WAN (vmbr-int)
-                    |
-                pfSense LAN (vmbr0)   <--- Proxmox host mgmt connected
-                 /    |     \
-        VLAN 10 /  VLAN20 \ VLAN30 ...
-      mgmt (vmbr-mgmt)  corp (vmbr-corp)  dmz (vmbr-dmz)
-           |               |               |
-    Proxmox GUI &        Win Server &     Web VM
-    Admin VMs            Workstations
-                         Splunk (on separate VLAN)
-    Attacker VLAN (vmbr-attacker) isolated w/ controlled rules
 
 2) VLAN & IP plan
 
 Use RFC1918 subnets; keep small ranges for the lab.
 
-* VLAN 10 — Management (Proxmox host + admin VMs)
+* VLAN 10 — Web server (victim)
 
 * VLAN ID: 10
 
@@ -46,7 +27,7 @@ Use RFC1918 subnets; keep small ranges for the lab.
 
 * Gateway (pfSense): 10.10.10.1
 
-VLAN 20 — Corp / Internal (Windows domain)
+VLAN 20 — Splunk
 
 * VLAN ID: 20
 
@@ -54,7 +35,7 @@ VLAN 20 — Corp / Internal (Windows domain)
 
 * Gateway: 10.10.20.1
 
-VLAN 30 — DMZ (public services)
+VLAN 30 — Kali Attacker
 
 * VLAN ID: 30
 
@@ -62,204 +43,88 @@ VLAN 30 — DMZ (public services)
 
 * Gateway: 10.10.30.1
 
-VLAN 40 — SOC / Logging (Splunk)
 
-* VLAN ID: 40
-
-* Net: 10.10.40.0/24
-
-* Gateway: 10.10.40.1
-
-VLAN 50 — Attacker / Test network
-
-* VLAN ID: 50
-
-* Net: 10.10.50.0/24
-
-* Gateway: 10.10.50.1 (pfSense may be present or I can create direct routing rules)
-
-DNS: Use the internal Windows Server (AD) in VLAN20 (e.g., 10.10.20.10) for corp clients. Public Internet resolution can be forwarded by pfSense.
-
-## VIRTUAL MACHINES (10 Proxmox Vms)
+## VIRTUAL MACHINES (4 Proxmox VMs)
 ------
-### 1. pfSense-GW
+After advice from my professor, I realized my initial network goal is too ambitious for me if I am working solo. I will instead begin with 4 VMs as listed below, and may add more during the implementation of the project.
+
+# 1. pfSense-GW
 
 Purpose:
-* Core gateway, firewall, NAT, VLAN routing, and traffic segmentation.
+Core gateway, firewall, NAT, VLAN routing, and traffic segmentation.
 
 VLAN/IPs:
 
-* VLAN10 – 10.10.10.1
+VLAN10 – 10.10.10.1
 
-* VLAN20 – 10.10.20.1
+VLAN20 – 10.10.20.1
 
-* VLAN30 – 10.10.30.1
-
-* VLAN40 – 10.10.40.1
-
-* VLAN50 – 10.10.50.1
+VLAN30 – 10.10.30.1
 
 Specs:
 
-* 2 vCPU | 4 GB RAM | 16 GB disk
+2 vCPU | 4 GB RAM | 16 GB disk
 
-### 2. Admin-Linux (Proxmox Admin + Linux Admin)
+
+# 2. Splunk+IDS (Combined Splunk Indexer + Suricata/Zeek Sensor)
 
 Purpose:
 
-* Manages Proxmox
+Splunk Indexer + Search Head
 
-* General Linux admin tasks
+Network IDS (Suricata/Zeek)
 
-* Scripting, troubleshooting
+Collects logs: Windows, Linux, pfSense, DMZ
 
-* Optional Splunk Forwarder
+Hosts packet captures + alert generation
 
 VLAN/IP:
 
-* VLAN10 – 10.10.10.20
+VLAN40 – 10.10.40.10
 
 Specs:
 
-* 2 vCPU | 4 GB RAM | 40 GB disk
+6 vCPU | 16 GB RAM | 200 GB disk (SSD recommended)
+(This is your heavyweight VM — IDS + SPLUNK = resource intensive)
 
-### 3. Win-DC (Domain Controller)
+# 3. DMZ-App (Web + DB + Mail All-in-One)
+
+Purpose:
+Consolidated DMZ server running:
+
+Vulnerable Web App (DVWA/Mutillidae/Custom)
+
+MySQL/MariaDB/PG database backend
+
+Internal mail server (Postfix/Dovecot) — for phishing workflows
+
+Sends logs to Splunk
+
+VLAN/IP:
+
+VLAN30 – 10.10.30.10
+
+Specs:
+
+3 vCPU | 6 GB RAM | 100 GB disk
+
+# 4. Attacker (Kali + Tooling)
 
 Purpose:
 
-* Active Directory Domain Services
+Primary attacker system
 
-* DNS
+Includes Hashcat (CPU), Responder, BloodHound, Burp, C2 staging, etc.
 
-* Optional DHCP
-
-* Critical target for escalation and detection
+Used for exploitation, enumeration, and privilege escalation
 
 VLAN/IP:
 
-* VLAN20 – 10.10.20.10
+VLAN50 – 10.10.50.10
 
 Specs:
 
-* 2 vCPU | 8 GB RAM | 60 GB disk
-
-### 4. Win-Admin
-
-Purpose:
-
-* Domain admin workstation
-
-* GPO management
-
-* Sysmon + Splunk UF
-
-* Privileged workstation for detection mapping
-
-VLAN/IP:
-
-* VLAN20 – 10.10.20.11
-
-Specs:
-
-* 2 vCPU | 4 GB RAM | 50 GB disk
-
-### 5. Win-Client-1
-
-Purpose:
-
-* First corporate user endpoint
-
-* Phishing target
-
-* Malware delivery + lateral movement source
-
-VLAN/IP:
-
-* VLAN20 – 10.10.20.21
-
-Specs:
-
-* 2 vCPU | 4 GB RAM | 40 GB disk
-
-### 6. Win-Client-2
-
-Purpose:
-
-* Second corporate user endpoint
-
-* RDP brute-force testing
-
-* Lateral movement variation
-
-* Especially useful for multi-host persistence and detection
-
-VLAN/IP:
-
-* VLAN20 – 10.10.20.22
-
-Specs:
-
-* 2 vCPU | 4 GB RAM | 40 GB disk
-
-### 7. Splunk+IDS (Combined Splunk Indexer + Suricata/Zeek Sensor)
-
-Purpose:
-
-* Splunk Indexer + Search Head
-
-* Network IDS (Suricata/Zeek)
-
-* Collects logs: Windows, Linux, pfSense, DMZ
-
-* Hosts packet captures + alert generation
-
-VLAN/IP:
-
-* VLAN40 – 10.10.40.10
-
-Specs:
-
-* 6 vCPU | 16 GB RAM | 200 GB disk (SSD recommended)
-(This is my heavyweight VM — IDS + SPLUNK = resource intensive)
-
-### 8. DMZ-App (Web + DB + Mail All-in-One)
-
-Purpose:
-* Consolidated DMZ server running:
-
-* Vulnerable Web App (DVWA/Mutillidae/Custom)
-
-* MySQL/MariaDB/PG database backend
-
-* Internal mail server (Postfix/Dovecot) — for phishing workflows
-
-* Sends logs to Splunk
-
-VLAN/IP:
-
-* VLAN30 – 10.10.30.10
-
-Specs:
-
-* 3 vCPU | 6 GB RAM | 100 GB disk
-
-### 9. Attacker (Kali + Tooling)
-
-Purpose:
-
-* Primary attacker system
-
-* Includes Hashcat (CPU), Responder, BloodHound, Burp, C2 staging, etc.
-
-* Used for exploitation, enumeration, and privilege escalation
-
-VLAN/IP:
-
-* VLAN50 – 10.10.50.10
-
-Specs:
-
-* 3 vCPU | 6 GB RAM | 100 GB disk
+3 vCPU | 6 GB RAM | 100 GB disk
 
 ## VIRTUAL NETWORK BUILD DOCUMENTATION
 ------
@@ -268,7 +133,7 @@ Specs:
 
 * Create VLAN-aware Linux bridge vmbr0 in Proxmox.
 
-* Add VLANs: 10 (Mgmt), 20 (Corp), 30 (DMZ), 40 (SOC), 50 (Attacker).
+* Add VLANs: 10 (webserver), 20 (splunk), 30 (attacker).
 
 * Ensure the physical NIC trunk port is VLAN-tagged for all VLANs.
 
@@ -280,7 +145,7 @@ Specs:
 
 * Install pfSense with default settings.
 
-* Create VLAN interfaces: 10, 20, 30, 40, 50.
+* Create VLAN interfaces: 10, 20, 30.
 
 * Assign interfaces to subnets (e.g., 10.10.10.1, 10.10.20.1).
 
@@ -292,55 +157,10 @@ Specs:
 
 * Confirm I can reach pfSense from VLAN10.
 
-### 3. Build Admin-Linux (Management VM)
 
-* Install Ubuntu Server.
+### 3. Build Splunk + IDS Server
 
-* Assign static IP: 10.10.10.20 (VLAN10).
-
-* Install SSH and basic tools (curl, net-tools).
-
-* Use this VM to manage Proxmox, pfSense, and Splunk if needed.
-
-### 4. Build Windows Domain Controller (Win-DC)
-
-* Create Windows Server VM in VLAN20.
-
-* Assign static IP: 10.10.20.10, DNS points to self.
-
-* Install AD DS + DNS roles.
-
-* Promote to Domain Controller and create domain.
-
-* Snapshot after installation.
-
-### 5. Build Win-Admin Workstation
-
-* Create Windows 10/11 VM in VLAN20.
-
-* Assign static IP or DHCP reservation (10.10.20.11).
-
-* Join domain.
-
-* Install management tools (RSAT).
-
-* Install Sysmon + Splunk UF.
-
-### 6. Build Windows Client 1 & 2
-
-* Create two Windows 10/11 VMs in VLAN20.
-
-* Assign 10.10.20.21 and 10.10.20.22.
-
-* Join domain.
-
-* Install Sysmon + Splunk UF.
-
-* Create unique test user accounts for each.
-
-### 7. Build Splunk + IDS Server
-
-* Install Ubuntu Server using VLAN40 → IP 10.10.40.10.
+* Install Ubuntu Server using VLAN20 → IP 10.10.20.10.
 
 * Install Splunk Enterprise and start service.
 
@@ -352,9 +172,9 @@ Specs:
 
 * Snapshot after successful configuration.
 
-### 8. Build DMZ-App Server (Web + DB + Mail)
+### 4. Build DMZ-App Server (Web + DB + Mail)
 
-* Install Ubuntu Server in VLAN30 → IP 10.10.30.10.
+* Install Ubuntu Server in VLAN30 → IP 10.10.10.10.
 
 * Install Apache/Nginx and deploy DVWA or other vulnerable web app.
 
@@ -366,9 +186,9 @@ Specs:
 
 * Snapshot final DMZ configuration.
 
-### 9. Build Attacker VM (Kali Linux)
+### 5. Build Attacker VM (Kali Linux)
 
-* Install Kali Linux in VLAN50 → IP 10.10.50.10.
+* Install Kali Linux in VLAN30 → IP 10.10.30.10.
 
 * Update tools: nmap, metasploit, responder, bloodhound, burp.
 
@@ -378,9 +198,9 @@ Specs:
 
 * Take attack-ready snapshot.
 
-### 10. Optional Helper VM
+### 6. Optional Helper VM (In future implementation)
 
-* Install tiny Ubuntu instance (VLAN40).
+* Install tiny Ubuntu instance (VLAN20).
 
 * Use for scripting, testing, or lightweight syslog relay.
 
@@ -390,7 +210,7 @@ Specs:
 
 * Install Splunk UF on all Windows/Linux machines.
 
-* Point forwarder to indexer: 10.10.40.10:9997.
+* Point forwarder to indexer: 10.10.20.10:9997.
 
 * Enable Windows event collection (Security, Sysmon, PowerShell).
 
@@ -402,13 +222,13 @@ Specs:
 
 * Ping between VLANs (where allowed).
 
-* Test domain join and login from both Windows clients.
+* Test domain join and login from Windows clients.
 
 * Load DVWA in browser from Corp network to DMZ.
 
 * Ensure IDS logs and pfSense logs appear in Splunk.
 
-* Validate attacker reachability from VLAN50.
+* Validate attacker reachability from VLAN30.
 
 
 
@@ -419,7 +239,7 @@ Specs:
 
 Install Ubuntu Server.
 
-Assign the IP 10.10.40.10 on VLAN40 (SOC network).
+Assign the IP 10.10.40.10 on VLAN20.
 
 Install required updates.
 
@@ -468,13 +288,8 @@ Settings → Data Inputs → HTTP Event Collector → Enable.
 
 Install Universal Forwarder on:
 
-Windows DC
 
-Windows Admin host
-
-Windows Client 1 & 2
-
-Linux Admin
+Windows Client
 
 DMZ-App server
 
