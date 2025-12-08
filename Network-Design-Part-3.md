@@ -18,7 +18,7 @@ Specs:
 2 vCPU | 4 GB RAM | 16 GB disk
 
 
-# 7. Splunk+IDS (Combined Splunk Indexer + Suricata/Zeek Sensor)
+# 2. Splunk+IDS (Combined Splunk Indexer + Suricata/Zeek Sensor)
 
 Purpose:
 
@@ -39,7 +39,7 @@ Specs:
 6 vCPU | 16 GB RAM | 200 GB disk (SSD recommended)
 (This is your heavyweight VM — IDS + SPLUNK = resource intensive)
 
-# 8. DMZ-App (Web + DB + Mail All-in-One)
+# 3. DMZ-App (Web + DB + Mail All-in-One)
 
 Purpose:
 Consolidated DMZ server running:
@@ -60,7 +60,7 @@ Specs:
 
 3 vCPU | 6 GB RAM | 100 GB disk
 
-# 9. Attacker (Kali + Tooling)
+# 4. Attacker (Kali + Tooling)
 
 Purpose:
 
