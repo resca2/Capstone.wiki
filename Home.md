@@ -43,7 +43,9 @@ Each phase was instrumented for detection: SPL queries were authored or validate
 <details>
 <summary><b>Initial Access — Five Successful Web Application Attacks</b></summary>
 All five planned attacks against DVWA at Medium security level succeeded.
- 
+
+[[Attack Phase 1]]
+
 | Attack | Vector | Outcome |
 |--------|--------|---------|
 | SQL Injection | Numeric UNION payload via sqlmap | Full dvwa.users table extracted (5 MD5 credential records) |
@@ -57,6 +59,9 @@ Each attack was confirmed in Splunk via the corresponding pre-configured alert, 
 </details>
 <details>
 <summary><b>Post-Exploitation — Host Enumeration</b></summary>
+
+[[Attack Phase 2]]
+
 Command execution was established as desktop-64la2ve\champuser. The whoami /all output revealed that champuser is a member of BUILTIN\Administrators with the attribute marked "Group used for deny only," and whoami /priv returned only the five default user privileges. This was identified as Windows UAC token filtering: XAMPP was launched non-elevated by champuser, so the Apache process inherited a filtered medium-integrity token. The implication is that the privilege escalation problem is a UAC bypass problem, not a classical limited-user privesc problem.
  
 | Area | Finding |
@@ -73,6 +78,9 @@ The Splunk query index=* host="DESKTOP-64LA2VE" EventCode=4688 returned 204 proc
 </details>
 <details>
 <summary><b>Post-Exploitation — Privilege Escalation, Persistence, Lateral Movement</b></summary>
+
+[[Attack Phase 3]]
+
 Three local privesc vectors were enumerated and all returned negative.
  
 | Vector | Result |
@@ -108,6 +116,8 @@ Four telemetry gaps were documented during execution:
 <summary><b>Incident Response Deliverables — Three Playbooks</b></summary>
 Three incident response playbooks were authored, each grounded in an attack technique that was actually executed during the engagement and each tied to an SPL trigger query.
  
+[[Playbooks]]
+
 | Playbook | Trigger | MITRE ATT&CK | Severity |
 |----------|---------|--------------|----------|
 | 1. Web Shell Upload and RCE | Apache log entries with cmd= parameter on uploaded .php files; 4688 showing httpd.exe to cmd.exe | T1505.003, T1059 | HIGH |
