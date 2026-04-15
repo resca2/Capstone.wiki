@@ -1,8 +1,3 @@
-
-# Emilie's CC-410 Capstone Wiki!
-----
-Here I will add all documentation of my progress with my capstone.
-
 <html>
 <body>
 <!--StartFragment--><html><head></head><body><h1>Capstone Project — Methodology, Results, and Discussion</h1>
